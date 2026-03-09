@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyse de Risque — Fer a Repasser</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #F4F6F9;
+    color: #1F2D40;
+    font-family: Candara, 'Candara MT', Calibri, sans-serif;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: #1F3864;
+    padding: 22px 40px 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 4px solid #2E75B6;
+  }
+  .header-text h1 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .header-text p { font-size: 0.8rem; color: #BDD7EE; margin-top: 3px; }
+  .header-badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #FFFFFF;
+    padding: 4px 14px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .container { max-width: 1320px; margin: 0 auto; padding: 28px 28px 60px; }
+
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #1F3864;
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    background: #DBEAFE;
+    border-left: 4px solid #1F3864;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+    background: #FFFFFF;
+    border: 1px solid #C8D8E8;
+    border-radius: 4px;
+    padding: 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .input-field { display: flex; flex-direction: column; gap: 5px; }
+  .input-field label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #4A6080;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .input-field input, .input-field select {
+    background: #F0F6FF;
+    border: 1px solid #9CB8D6;
+    border-radius: 3px;
+    color: #1F3864;
+    font-family: Candara, 'Candara MT', Calibri, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 8px 11px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .input-field input:focus, .input-field select:focus {
+    border-color: #2E75B6;
+    box-shadow: 0 0 0 2px rgba(46,117,182,0.15);
+    background: #FFFFFF;
+  }
+
+  .btn-analyse {
+    background: #1F3864;
+    color: #FFFFFF;
+    border: none;
+    font-family: Candara, 'Candara MT', Calibri, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 11px 30px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-bottom: 28px;
+  }
+  .btn-analyse:hover { background: #2E75B6; transform: translateY(-1px); }
+  .btn-analyse:active { transform: translateY(0); }
+
+  .indicator-strip { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+  .indicator {
+    flex: 1;
+    min-width: 130px;
+    background: #FFFFFF;
+    border: 1px solid #C8D8E8;
+    border-top: 4px solid #C8D8E8;
+    border-radius: 4px;
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .indicator.normal  { border-top-color: #70AD47; }
+  .indicator.alerte  { border-top-color: #ED7D31; }
+  .indicator.danger  { border-top-color: #C00000; }
+  .indicator-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #6B7B8D; margin-bottom: 5px; }
+  .indicator-value  { font-size: 1.55rem; font-weight: 700; color: #1F3864; }
+  .indicator.normal .indicator-value { color: #375623; }
+  .indicator.alerte .indicator-value { color: #833C00; }
+  .indicator.danger .indicator-value { color: #C00000; }
+  .indicator-sub { font-size: 0.65rem; color: #8A9AB0; margin-top: 4px; }
+
+  .gauge-section {
+    background: #FFFFFF;
+    border: 1px solid #C8D8E8;
+    border-radius: 4px;
+    padding: 20px 26px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .score-display { text-align: center; min-width: 110px; }
+  .score-num { font-size: 3rem; font-weight: 700; line-height: 1; color: #1F3864; }
+  .score-label { font-size: 0.65rem; color: #8A9AB0; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .gauge-bar-wrap { flex: 1; min-width: 260px; }
+  .gauge-bar-label { font-size: 0.68rem; font-weight: 700; color: #4A6080; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+  .gauge-bar { height: 20px; background: #EEF2F7; border-radius: 3px; border: 1px solid #C8D8E8; overflow: hidden; }
+  .gauge-fill { height: 100%; border-radius: 3px; background: #70AD47; transition: width 0.6s cubic-bezier(0.4,0,0.2,1), background 0.4s; }
+  .gauge-ticks { display: flex; justify-content: space-between; margin-top: 4px; }
+  .gauge-tick { font-size: 0.6rem; color: #8A9AB0; }
+  .verdict-pill {
+    padding: 6px 18px; border-radius: 3px; font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; display: inline-block; margin-top: 6px;
+  }
+
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 2px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .pill-normal   { background: #E2EFDA; color: #375623; border: 1px solid #A9D18E; }
+  .pill-alerte   { background: #FCE4D6; color: #833C00; border: 1px solid #F4B183; }
+  .pill-danger   { background: #FFDCE0; color: #C00000; border: 1px solid #FF8C94; }
+  .pill-critique { background: #C00000; color: #FFFFFF; }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 28px; border: 1px solid #C8D8E8; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  thead tr { background: #1F3864; }
+  thead th {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #FFFFFF; padding: 11px 14px; text-align: left; white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  tbody tr { border-bottom: 1px solid #E4ECF3; transition: background 0.12s; }
+  tbody tr:nth-child(even) { background: #F8FAFD; }
+  tbody tr:hover { background: #EEF4FB; }
+  tbody td { padding: 10px 14px; font-size: 0.82rem; vertical-align: middle; color: #2C3E50; }
+  .row-highlight { background: #FFF0F0 !important; border-left: 3px solid #C00000; }
+  .row-alerte    { background: #FFF8F0 !important; border-left: 3px solid #ED7D31; }
+  .param-name { font-weight: 700; color: #1F3864; }
+  .val-mesure { font-weight: 700; color: #2E75B6; }
+
+  .prediction-box { background: #FFFFFF; border: 1px solid #C8D8E8; border-radius: 4px; padding: 18px 22px; margin-bottom: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+  .prediction-list { list-style: none; }
+  .prediction-list li { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EEF2F7; font-size: 0.82rem; }
+  .prediction-list li:last-child { border-bottom: none; }
+  .pred-niveau { flex-shrink: 0; width: 76px; text-align: center; padding: 2px 6px; border-radius: 2px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .pred-text { flex: 1; color: #2C3E50; line-height: 1.45; }
+  .pred-prob { font-size: 0.72rem; color: #6B7B8D; white-space: nowrap; align-self: center; font-weight: 700; }
+
+  .mesures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .mesure-card { background: #FFFFFF; border: 1px solid #C8D8E8; border-top: 4px solid #2E75B6; border-radius: 4px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .mesure-card h4 { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #1F3864; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid #EEF2F7; }
+  .mesure-card ul { list-style: none; }
+  .mesure-card ul li { font-size: 0.8rem; color: #2C3E50; padding: 4px 0; display: flex; gap: 8px; line-height: 1.4; }
+  .mesure-card ul li::before { content: '->'; color: #2E75B6; flex-shrink: 0; font-weight: 700; }
+
+  .footer { text-align: center; font-size: 0.65rem; color: #8A9AB0; letter-spacing: 0.06em; border-top: 1px solid #C8D8E8; padding: 18px; background: #FFFFFF; text-transform: uppercase; }
+
+  @media (max-width: 700px) {
+    .header { padding: 18px; flex-wrap: wrap; }
+    .container { padding: 16px 12px 40px; }
+    .gauge-section { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-text">
+    <h1>Analyse de Risque — Fer a Repasser</h1>
+    <p>Systeme predictif d'accidents  |  Analyse des seuils critiques  |  GE 250 COVEMAT</p>
+  </div>
+  <div class="header-badge">ATEX v2.0</div>
+</div>
+
+<div class="container">
+
+  <div class="section-title">Parametres Mesures — Saisir les valeurs</div>
+  <div class="input-grid">
+    <div class="input-field">
+      <label>Temperature Semelle (degC)</label>
+      <input type="number" id="temp_semelle" value="160" min="0" max="350" step="1">
+    </div>
+    <div class="input-field">
+      <label>Pression Vapeur (bar)</label>
+      <input type="number" id="pression_vapeur" value="3.8" min="0" max="10" step="0.1">
+    </div>
+    <div class="input-field">
+      <label>Temperature Vapeur (degC)</label>
+      <input type="number" id="temp_vapeur" value="143" min="0" max="250" step="1">
+    </div>
+    <div class="input-field">
+      <label>Tension (V)</label>
+      <input type="number" id="tension" value="230" min="0" max="500" step="1">
+    </div>
+    <div class="input-field">
+      <label>Puissance (kW)</label>
+      <input type="number" id="puissance" value="5.8" min="0" max="20" step="0.1">
+    </div>
+    <div class="input-field">
+      <label>Presence d'Eau</label>
+      <select id="presence_eau">
+        <option value="non">Non</option>
+        <option value="oui" selected>Oui</option>
+      </select>
+    </div>
+    <div class="input-field">
+      <label>Type de Textile</label>
+      <select id="type_textile">
+        <option value="naturel">Naturel (coton / lin)</option>
+        <option value="synthetique" selected>Synthetique (PVC / PU)</option>
+        <option value="cuir">Naturel (cuir)</option>
+        <option value="polymere">Polymere synthetique (mousse)</option>
+      </select>
+    </div>
+    <div class="input-field">
+      <label>Temps d'Exposition (sec)</label>
+      <input type="number" id="temps_expo" value="30" min="0" max="600" step="1">
+    </div>
+    <div class="input-field">
+      <label>Humidite Ambiante (%)</label>
+      <input type="number" id="humidite" value="65" min="0" max="100" step="1">
+    </div>
+  </div>
+
+  <button class="btn-analyse" onclick="analyser()">Lancer l'analyse de risque</button>
+
+  <div class="section-title">Indicateurs de Depassement de Seuil</div>
+  <div class="indicator-strip" id="indicators"></div>
+
+  <div class="section-title">Score de Risque Global</div>
+  <div class="gauge-section">
+    <div class="score-display">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-label">/ 100</div>
+      <div class="verdict-pill" id="scoreVerdict" style="background:#E2EFDA;color:#375623;border:1px solid #A9D18E">—</div>
+    </div>
+    <div class="gauge-bar-wrap">
+      <div class="gauge-bar-label">Niveau de risque calcule</div>
+      <div class="gauge-bar"><div class="gauge-fill" id="gaugeFill" style="width:0%"></div></div>
+      <div class="gauge-ticks">
+        <span class="gauge-tick" style="color:#375623">0 — Securitaire</span>
+        <span class="gauge-tick" style="color:#833C00">45 — Danger</span>
+        <span class="gauge-tick" style="color:#C00000">70 — Critique</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Tableau d'Analyse des Seuils</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Parametre</th><th>Valeur Mesuree</th><th>Seuil Normal</th>
+          <th>Seuil Alerte</th><th>Seuil Critique</th><th>Statut</th><th>Ecart au Seuil</th>
+        </tr>
+      </thead>
+      <tbody id="seuilBody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Scenarios Predictifs d'Accidents</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Scenario</th><th>Type d'Accident</th><th>Declencheur Principal</th>
+          <th>Consequences Prevues</th><th>Probabilite</th><th>Gravite (1-5)</th><th>Indice de Risque</th>
+        </tr>
+      </thead>
+      <tbody id="scenarioBody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Predictions d'Accidents Actives</div>
+  <div class="prediction-box">
+    <ul class="prediction-list" id="predictionList"></ul>
+  </div>
+
+  <div class="section-title">Mesures Preventives Recommandees</div>
+  <div class="mesures-grid" id="mesuresGrid"></div>
+
+</div>
+
+<div class="footer">Outil d'Analyse de Risque — Fer a Repasser Industriel — Usage Interne Securite</div>
+
+<script>
+const SEUILS = [
+  { id:'temp_semelle',    label:'Temperature Semelle',  unit:'degC', alerte:[0,120],  critique:[120,200]  },
+  { id:'pression_vapeur', label:'Pression Vapeur',      unit:'bar',  alerte:[0,3],    critique:[3,6]      },
+  { id:'temp_vapeur',     label:'Temperature Vapeur',   unit:'degC', alerte:[0,100],  critique:[100,150]  },
+  { id:'tension',         label:'Tension',              unit:'V',    alerte:[0,240],  critique:[240,260]  },
+  { id:'puissance',       label:'Puissance',            unit:'kW',   alerte:[0,3],    critique:[3,5]      },
+  { id:'temps_expo',      label:"Temps d'Exposition",   unit:'sec',  alerte:[0,15],   critique:[15,60]    },
+  { id:'humidite',        label:'Humidite Ambiante',    unit:'%',    alerte:[0,60],   critique:[60,75]    },
+];
+
+const SCENARIOS = [
+  { name:'S1 - Brulure thermique directe',      type:'Brulure contact',
+    trigger:'Temp. semelle > 200 degC + textile synthetique',
+    consequence:'Brulure cutanee 2e/3e degre, fusion du textile, fumees toxiques',
+    prob:(v)=>Math.min(95,Math.round((v.temp_semelle>200?40:v.temp_semelle>120?20:0)+((v.type_textile==='synthetique'||v.type_textile==='polymere')?25:0)+(v.temps_expo>30?15:0))), gravity:5 },
+  { name:'S2 - Electrocution de l\'operateur',  type:'Choc electrique',
+    trigger:'Eau presente + tension > 220V + humidite > 70%',
+    consequence:'Choc electrique, arret cardiaque potentiel, brulures internes',
+    prob:(v)=>Math.min(95,Math.round((v.presence_eau==='oui'?35:0)+(v.tension>220?15:0)+(v.humidite>70?20:0))), gravity:5 },
+  { name:'S3 - Explosion compartiment vapeur',  type:'Surpression vapeur',
+    trigger:'Pression vapeur > 6 bar + temperature > 150 degC',
+    consequence:'Eclatement reservoir, projections eau bouillante, eclats',
+    prob:(v)=>Math.min(90,Math.round((v.pression_vapeur>6?45:v.pression_vapeur>3?20:0)+(v.temp_vapeur>150?15:0))), gravity:4 },
+  { name:'S4 - Incendie du textile',            type:'Combustion spontanee',
+    trigger:'Temp. semelle > 220 degC + exposition > 60 sec',
+    consequence:'Feu du textile, propagation incendie, fumees toxiques',
+    prob:(v)=>Math.min(95,Math.round((v.temp_semelle>220?35:v.temp_semelle>160?10:0)+(v.temps_expo>60?30:v.temps_expo>30?10:0)+(v.type_textile==='synthetique'?15:0))), gravity:5 },
+  { name:'S5 - Brulure par vapeur',             type:'Echaudure vapeur',
+    trigger:'Temp. vapeur > 150 degC + pression > 4 bar',
+    consequence:'Brulure 2e degre par vapeur, inhalation vapeur chaude',
+    prob:(v)=>Math.min(85,Math.round((v.temp_vapeur>150?30:v.temp_vapeur>100?15:0)+(v.pression_vapeur>4?20:0)+(v.presence_eau==='oui'?15:0))), gravity:3 },
+  { name:'S6 - Court-circuit et arc electrique',type:'Defaillance electrique',
+    trigger:'Puissance > 5 kW + humidite > 75%',
+    consequence:'Arc electrique, court-circuit, incendie equipement',
+    prob:(v)=>Math.min(80,Math.round((v.puissance>5?25:v.puissance>3?10:0)+(v.humidite>75?20:0)+(v.presence_eau==='oui'?15:0))), gravity:4 },
+  { name:'S7 - Intoxication par fumees',        type:'Inhalation toxique',
+    trigger:'PVC/PU ou mousse + temp. semelle > 150 degC',
+    consequence:'Degagement HCl, dioxines, COV — irritation respiratoire severe',
+    prob:(v)=>Math.min(90,Math.round(((v.type_textile==='synthetique'||v.type_textile==='polymere')?30:0)+(v.temp_semelle>150?25:v.temp_semelle>100?10:0))), gravity:4 },
+  { name:'S8 - Surchauffe de la semelle',       type:'Defaillance thermique',
+    trigger:'Regulateur defectueux + puissance > 4 kW',
+    consequence:'Fonte semelle, deterioration permanente, incendie secondaire',
+    prob:(v)=>Math.min(70,Math.round((v.temp_semelle>250?30:0)+(v.puissance>4?20:0))), gravity:2 },
+];
+
+function getStatus(param, val) {
+  if (val >= param.critique[1]) return 'danger';
+  if (val >= param.critique[0]) return 'alerte';
+  return 'normal';
+}
+function pillClass(s)  { return s==='danger'?'pill-danger':s==='alerte'?'pill-alerte':'pill-normal'; }
+function statusLabel(s){ return s==='danger'?'Critique':s==='alerte'?'Alerte':'Normal'; }
+
+function indexPill(v) {
+  if(v>=70) return `<span class="pill pill-critique">${v}</span>`;
+  if(v>=40) return `<span class="pill pill-danger">${v}</span>`;
+  if(v>=20) return `<span class="pill pill-alerte">${v}</span>`;
+  return `<span class="pill pill-normal">${v}</span>`;
+}
+
+function analyser() {
+  const vals = {};
+  SEUILS.forEach(p => { vals[p.id] = parseFloat(document.getElementById(p.id).value)||0; });
+  vals.presence_eau = document.getElementById('presence_eau').value;
+  vals.type_textile = document.getElementById('type_textile').value;
+
+  // INDICATEURS
+  const ic = document.getElementById('indicators');
+  ic.innerHTML = '';
+  let totalScore = 0;
+  SEUILS.forEach(param => {
+    const v  = vals[param.id];
+    const st = getStatus(param, v);
+    totalScore += st==='danger'?90:st==='alerte'?30:0;
+    const d = document.createElement('div');
+    d.className = `indicator ${st}`;
+    d.innerHTML = `<div class="indicator-label">${param.label}</div>
+      <div class="indicator-value">${v}</div>
+      <div class="indicator-sub">${param.unit} &nbsp; <span class="pill ${pillClass(st)}">${statusLabel(st)}</span></div>`;
+    ic.appendChild(d);
+  });
+
+  if(vals.presence_eau==='oui') totalScore+=20;
+  if(vals.type_textile==='synthetique'||vals.type_textile==='polymere') totalScore+=20;
+
+  const score = Math.min(Math.round((totalScore/(SEUILS.length*90+40))*100),100);
+  const sEl = document.getElementById('scoreNum');
+  const fEl = document.getElementById('gaugeFill');
+  const vEl = document.getElementById('scoreVerdict');
+  sEl.textContent = score;
+  fEl.style.width = score+'%';
+
+  const verdicts = [
+    [70,'#C00000','#FFFFFF','#9B0000','CRITIQUE'],
+    [45,'#FCE4D6','#C55A11','#F4B183','DANGER'],
+    [25,'#FCE4D6','#833C00','#F4B183','VIGILANCE'],
+    [0, '#E2EFDA','#375623','#A9D18E','SECURITAIRE'],
+  ];
+  for(const [threshold, bg, fg, border, label] of verdicts) {
+    if(score >= threshold) {
+      fEl.style.background = threshold>=70?'#C00000':threshold>=45?'#ED7D31':'#70AD47';
+      sEl.style.color = fg === '#FFFFFF' ? '#C00000' : fg;
+      vEl.style.cssText = `background:${bg};color:${fg};border:1px solid ${border};padding:6px 18px;border-radius:3px;font-size:0.8rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;display:inline-block;margin-top:6px`;
+      vEl.textContent = label;
+      break;
+    }
+  }
+
+  // TABLEAU SEUILS
+  const sb = document.getElementById('seuilBody');
+  sb.innerHTML = '';
+  SEUILS.forEach(param => {
+    const v  = vals[param.id];
+    const st = getStatus(param, v);
+    const ecart = st==='normal'
+      ? `<span style="color:#375623;font-weight:700">OK (marge : ${(param.critique[0]-v).toFixed(1)} ${param.unit})</span>`
+      : st==='alerte'
+      ? `<span style="color:#833C00;font-weight:700">+${(v-param.critique[0]).toFixed(1)} ${param.unit}</span>`
+      : `<span style="color:#C00000;font-weight:700">+${(v-param.critique[1]).toFixed(1)} ${param.unit}</span>`;
+    const tr = document.createElement('tr');
+    if(st==='danger') tr.classList.add('row-highlight');
+    else if(st==='alerte') tr.classList.add('row-alerte');
+    tr.innerHTML = `
+      <td class="param-name">${param.label}</td>
+      <td class="val-mesure">${v} ${param.unit}</td>
+      <td style="color:#375623;font-weight:600">&lt; ${param.critique[0]} ${param.unit}</td>
+      <td style="color:#833C00;font-weight:600">${param.critique[0]} – ${param.critique[1]} ${param.unit}</td>
+      <td style="color:#C00000;font-weight:600">&gt; ${param.critique[1]} ${param.unit}</td>
+      <td><span class="pill ${pillClass(st)}">${statusLabel(st)}</span></td>
+      <td>${ecart}</td>`;
+    sb.appendChild(tr);
+  });
+
+  const qualRows = [
+    { label:"Presence d'Eau",
+      val: vals.presence_eau==='oui'?'Oui':'Non',
+      sn:'Non', sa:'Condensation', sc:'Contact direct',
+      st: vals.presence_eau==='oui'?'danger':'normal',
+      ecart: vals.presence_eau==='oui'
+        ?'<span style="color:#C00000;font-weight:700">Eau presente — risque electrique</span>'
+        :'<span style="color:#375623;font-weight:700">Absent</span>' },
+    { label:'Type de Textile',
+      val:{naturel:'Naturel',synthetique:'Synthetique (PVC/PU)',cuir:'Cuir',polymere:'Polymere (mousse)'}[vals.type_textile],
+      sn:'Naturel', sa:'Cuir', sc:'Synthetique / Polymere',
+      st:(vals.type_textile==='synthetique'||vals.type_textile==='polymere')?'danger':vals.type_textile==='cuir'?'alerte':'normal',
+      ecart:(vals.type_textile==='synthetique'||vals.type_textile==='polymere')
+        ?'<span style="color:#C00000;font-weight:700">Risque toxique eleve</span>'
+        :'<span style="color:#375623;font-weight:700">OK</span>' }
+  ];
+  qualRows.forEach(r => {
+    const tr = document.createElement('tr');
+    if(r.st==='danger') tr.classList.add('row-highlight');
+    else if(r.st==='alerte') tr.classList.add('row-alerte');
+    tr.innerHTML = `
+      <td class="param-name">${r.label}</td>
+      <td class="val-mesure">${r.val}</td>
+      <td style="color:#375623;font-weight:600">${r.sn}</td>
+      <td style="color:#833C00;font-weight:600">${r.sa}</td>
+      <td style="color:#C00000;font-weight:600">${r.sc}</td>
+      <td><span class="pill ${pillClass(r.st)}">${statusLabel(r.st)}</span></td>
+      <td>${r.ecart}</td>`;
+    sb.appendChild(tr);
+  });
+
+  // SCENARIOS
+  const scb = document.getElementById('scenarioBody');
+  scb.innerHTML = '';
+  const scenarios = SCENARIOS.map(s=>({...s, p:s.prob(vals)}))
+    .sort((a,b)=>(b.p*b.gravity)-(a.p*a.gravity));
+  scenarios.forEach(s => {
+    const ri = Math.round(s.p*s.gravity/5);
+    const tr = document.createElement('tr');
+    if(ri>=70) tr.classList.add('row-highlight');
+    else if(ri>=40) tr.classList.add('row-alerte');
+    const gcol = s.gravity>=5?'#C00000':s.gravity>=4?'#C55A11':s.gravity>=3?'#ED7D31':'#70AD47';
+    tr.innerHTML = `
+      <td class="param-name">${s.name}</td>
+      <td style="color:#4A6080">${s.type}</td>
+      <td style="color:#6B7B8D;font-size:0.77rem">${s.trigger}</td>
+      <td style="color:#2C3E50;font-size:0.77rem">${s.consequence}</td>
+      <td>${indexPill(s.p)}</td>
+      <td style="font-weight:700;color:${gcol}">${s.gravity} / 5</td>
+      <td>${indexPill(ri)}</td>`;
+    scb.appendChild(tr);
+  });
+
+  // PREDICTIONS
+  const pl = document.getElementById('predictionList');
+  pl.innerHTML = '';
+  const actifs = scenarios.filter(s=>s.p>=20);
+  if(actifs.length===0) {
+    pl.innerHTML = '<li><span class="pred-niveau" style="background:#E2EFDA;color:#375623">Normal</span><span class="pred-text">Aucun risque significatif detecte. Conditions de securite respectees.</span></li>';
+  } else {
+    actifs.forEach(s => {
+      const li = document.createElement('li');
+      const [bg,fg] = s.p>=60?['#C00000','#FFFFFF']:s.p>=40?['#FFDCE0','#C00000']:['#FCE4D6','#833C00'];
+      const lab = s.p>=60?'Critique':s.p>=40?'Danger':'Alerte';
+      li.innerHTML = `
+        <span class="pred-niveau" style="background:${bg};color:${fg}">${lab}</span>
+        <span class="pred-text"><strong>${s.name}</strong> — ${s.consequence}</span>
+        <span class="pred-prob">P = ${s.p}%</span>`;
+      pl.appendChild(li);
+    });
+  }
+
+  // MESURES
+  const mg = document.getElementById('mesuresGrid');
+  mg.innerHTML = '';
+  const mesures = [];
+  if(vals.temp_semelle>120)
+    mesures.push({title:'Controle Thermique',items:['Verifier le thermostat de la semelle','Reduire la consigne de temperature','Installer un thermometre de contact calibre','Respecter la consigne textile par matiere']});
+  if(vals.presence_eau==='oui'||vals.humidite>65)
+    mesures.push({title:'Gestion Eau et Humidite',items:["Eloigner tout liquide de la zone electrique","Utiliser des protections IP54 minimum","Verifier l'etancheite du reservoir vapeur","Porter des gants isolants en presence d'eau"]});
+  if(vals.pression_vapeur>3)
+    mesures.push({title:'Controle Pression Vapeur',items:['Verifier la soupape de securite','Detartrer regulierement le reservoir','Surveiller la pression via manometre etalone','Ne pas obstruer les orifices vapeur']});
+  if(vals.type_textile==='synthetique'||vals.type_textile==='polymere')
+    mesures.push({title:'Protection Toxicologique',items:['Port de masque FFP2 obligatoire','Ventilation locale aspirante (LEV) active','Identifier les materiaux avant repassage','Proscrire PVC/PU sur fers > 120 degC']});
+  if(vals.temps_expo>15)
+    mesures.push({title:"Gestion du Temps d'Exposition",items:["Limiter l'exposition a 15 sec maximum","Utiliser un minuteur de securite","Effectuer des pauses regulieres","Former les operateurs aux risques de brulures"]});
+  if(vals.puissance>3||vals.tension>240)
+    mesures.push({title:'Securite Electrique',items:['Verification annuelle par electricien habilite','Disjoncteur differentiel 30 mA obligatoire','Cable conforme NF C 15-100',"Interdire l'utilisation en zone humide"]});
+  if(mesures.length===0)
+    mesures.push({title:'Situation Securitaire',items:['Maintenir la surveillance des parametres','Continuer les verifications periodiques','Former le personnel aux bonnes pratiques','Enregistrer les mesures dans le registre']});
+
+  mesures.forEach(m => {
+    const c = document.createElement('div');
+    c.className = 'mesure-card';
+    c.innerHTML = `<h4>${m.title}</h4><ul>${m.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    mg.appendChild(c);
+  });
+}
+
+window.onload = analyser;
+</script>
+</body>
+</html>
